@@ -311,7 +311,7 @@
       color: var(--danger);
       border: 1px solid rgba(255, 71, 87, 0.4);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
@@ -699,11 +699,39 @@
       border-color: var(--green-lime);
     }
 
-    .admin-actions-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 10px;
+    .status-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 176, 0, 0.18);
+      color: var(--green-lime);
+    }
+
+    .admin-block {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .admin-block-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green-light);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    input[type="range"].blub-slider {
+      width: 100%;
+      accent-color: #88EF1B;
+      cursor: pointer;
+      margin: 6px 0;
     }
 
     .bottom-nav {
@@ -746,12 +774,12 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       z-index: 60;
     }
 
@@ -761,12 +789,12 @@
 
     .modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 430px;
       background: var(--bg-card);
       border: 1px solid var(--border-green);
       border-radius: 22px;
-      padding: 18px;
-      max-height: 88vh;
+      padding: 16px;
+      max-height: 90vh;
       overflow-y: auto;
     }
 
@@ -1029,7 +1057,7 @@
         </div>
         <div class="input-row" style="margin-bottom:0;">
           <button class="btn-primary" style="flex:1;" onclick="openTopupModal()">Пополнить ⭐</button>
-          <button class="btn-secondary" style="flex:1;" onclick="sendStateToBot()">Сохранить в БД</button>
+          <button class="btn-secondary" style="flex:1;" onclick="sendStateToBot()">Синхронизировать</button>
         </div>
         <button class="btn-primary" id="openAdminBtn" style="width:100%;margin-top:10px;display:none;" onclick="openAdminPanel()">🛡️ Админ панель</button>
       </div>
@@ -1085,7 +1113,7 @@
     <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span>👤</span><span>Профиль</span></button>
   </nav>
 
-  <!-- Case Modal (without chance labels; auto-keeps gift in inventory) -->
+  <!-- Case Modal -->
   <div class="modal-backdrop" id="caseModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -1099,8 +1127,8 @@
       <div id="caseResultBox" style="display:none;background:var(--bg-elevated);border:1px solid var(--green-lime);border-radius:14px;padding:12px;margin-bottom:10px;text-align:center;">
         <div id="caseResultArt" style="display:flex;justify-content:center;margin-bottom:6px;"></div>
         <div id="caseResultTitle" style="font-size:15px;font-weight:900;color:var(--green-lime);"></div>
-        <div id="caseResultSub" style="font-size:12px;color:var(--green-light);margin-bottom:8px;">Подарок уже добавлен в инвентарь</div>
-        <div style="display:flex;gap:8px;justify-content:center;">
+        <div id="caseResultSub" style="font-size:12px;color:var(--green-light);margin-bottom:8px;"></div>
+        <div id="caseResultActions" style="display:flex;gap:8px;justify-content:center;">
           <button class="btn-primary" onclick="keepCasePrize()">Оставить в инвентаре</button>
           <button class="btn-secondary" id="caseSellBtn" onclick="sellCasePrize()">Продать за ⭐</button>
         </div>
@@ -1138,48 +1166,102 @@
         <h3 style="font-size:17px;font-weight:900;">🛡️ Админ панель BLUB</h3>
         <button class="modal-close" onclick="closeAdminModal()">✕</button>
       </div>
+
       <div id="adminPlayersListView">
-        <div style="font-size:12px;color:var(--text-gray);margin-bottom:10px;">Нажмите на игрока, чтобы открыть профиль:</div>
+        <div class="admin-block">
+          <div class="admin-block-title">
+            <span>🟢 Кто играет сейчас</span>
+            <span id="admActiveCount">0</span>
+          </div>
+          <div id="adminActiveNowList" style="font-size:12px;color:var(--green-light);">—</div>
+        </div>
+
+        <div style="font-size:12px;color:var(--text-gray);margin-bottom:8px;">Все игроки (нажмите на человека для открытия профиля):</div>
         <div id="adminPlayersList"></div>
       </div>
+
       <div id="adminPlayerDetailView" style="display:none;">
         <button class="btn-secondary" style="margin-bottom:10px;padding:6px 10px;" onclick="backToPlayersList()">← К списку игроков</button>
+
         <div class="card" style="margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-            <div class="avatar-btn" id="admDetailAvatar" style="width:44px;height:44px;">U</div>
+            <div class="avatar-btn" id="admDetailAvatar" style="width:46px;height:46px;">U</div>
             <div>
               <div style="font-weight:900;" id="admDetailNick">НИК: —</div>
               <div style="font-size:12px;color:var(--green-light);" id="admDetailUser">ЮЗЕР: —</div>
               <div style="font-size:12px;color:var(--text-gray);" id="admDetailId">АЙДИ ТГ: —</div>
             </div>
           </div>
-          <div style="font-size:14px;font-weight:800;color:var(--green-lime);margin-bottom:6px;" id="admDetailBalance">БАЛАНС: 0 ⭐</div>
+          <div style="font-size:14px;font-weight:800;color:var(--green-lime);margin-bottom:4px;" id="admDetailBalance">БАЛАНС: 0 ⭐</div>
+          <div style="font-size:12px;color:var(--green-light);margin-bottom:6px;" id="admDetailActivity">РЕЖИМ: —</div>
           <div style="font-size:12px;font-weight:700;margin-bottom:4px;">НФТ ПОДАРКИ КОТОРЫЕ ВЫБИЛ:</div>
-          <div id="admDetailGifts" style="font-size:12px;color:var(--green-light);">—</div>
+          <div id="admDetailGifts" style="font-size:12px;color:var(--text-white);">—</div>
         </div>
 
-        <div class="input-row">
-          <input type="number" class="input-field" id="admAmountInput" placeholder="Кол-во ⭐ или часов" value="100" min="1" step="1" />
-          <select class="input-field" id="admGiftSelect"></select>
+        <!-- 1. Balance control: slider + input -->
+        <div class="admin-block">
+          <div class="admin-block-title">
+            <span>⭐ Выдать / забрать звезды</span>
+            <span id="admStarsPreview">100 ⭐</span>
+          </div>
+          <input type="range" class="blub-slider" id="admStarsSlider" min="1" max="5000" step="1" value="100" oninput="syncAdmStarsFromSlider()" />
+          <div class="input-row" style="margin:6px 0 0;">
+            <input type="number" class="input-field" id="admStarsInput" min="1" step="1" value="100" oninput="syncAdmStarsFromInput()" />
+            <button class="btn-primary" onclick="adminExec('give_stars')">Выдать</button>
+            <button class="btn-secondary" onclick="adminExec('take_stars')">Забрать</button>
+          </div>
         </div>
 
-        <div class="admin-actions-grid">
-          <button class="btn-primary" onclick="adminExec('give_stars')">Выдать баланс</button>
-          <button class="btn-secondary" onclick="adminExec('take_stars')">Забрать баланс</button>
-          <button class="btn-primary" onclick="adminExec('give_gift')">Дать подарок</button>
-          <button class="btn-secondary" onclick="adminExec('take_gifts')">Забрать подарки</button>
-          <button class="btn-danger" onclick="adminExec('ban')">Забанить</button>
-          <button class="btn-secondary" onclick="adminExec('unban')">Разбанить</button>
-          <button class="btn-danger" onclick="adminExec('restrict')">Ограничить на время</button>
-          <button class="btn-primary" onclick="adminExec('set_luck_up')">Подкрутить шанс</button>
-          <button class="btn-secondary" style="grid-column:1/-1;" onclick="adminExec('set_luck_down')">Открутить шансы</button>
+        <!-- 2. NFT Gift control -->
+        <div class="admin-block">
+          <div class="admin-block-title"><span>🎁 NFT подарки</span></div>
+          <div class="input-row" style="margin:6px 0 0;">
+            <select class="input-field" id="admGiftSelect"></select>
+            <button class="btn-primary" onclick="adminExec('give_gift')">Дать подарок</button>
+            <button class="btn-danger" onclick="adminExec('take_gifts')">Забрать все</button>
+          </div>
+        </div>
+
+        <!-- 3. Luck control (-100% to +100% and 0% reset) with slider + input -->
+        <div class="admin-block">
+          <div class="admin-block-title">
+            <span>🍀 Подкрутка / открутка шансов</span>
+            <span id="admLuckPreview">0%</span>
+          </div>
+          <input type="range" class="blub-slider" id="admLuckSlider" min="-100" max="100" step="1" value="0" oninput="syncAdmLuckFromSlider()" />
+          <div class="input-row" style="margin:6px 0 0;">
+            <input type="number" class="input-field" id="admLuckInput" min="-100" max="100" step="1" value="0" oninput="syncAdmLuckFromInput()" />
+            <button class="btn-primary" onclick="adminExec('set_luck_custom')">Применить</button>
+            <button class="btn-secondary" onclick="adminExec('reset_luck')">Сбросить (0%)</button>
+          </div>
+        </div>
+
+        <!-- 4. Ban / Temp Restriction (hours slider + input) / Admin rights -->
+        <div class="admin-block">
+          <div class="admin-block-title">
+            <span>⛔ Бан / Ограничение на время (ч.)</span>
+            <span id="admRestrictPreview">1 ч.</span>
+          </div>
+          <input type="range" class="blub-slider" id="admRestrictSlider" min="1" max="168" step="1" value="1" oninput="syncAdmRestrictFromSlider()" />
+          <div class="input-row" style="margin:6px 0 8px;">
+            <input type="number" class="input-field" id="admRestrictInput" min="1" max="720" step="1" value="1" oninput="syncAdmRestrictFromInput()" />
+            <button class="btn-danger" onclick="adminExec('restrict')">Ограничить</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-danger" style="flex:1;" onclick="adminExec('ban')">Забанить</button>
+            <button class="btn-secondary" style="flex:1;" onclick="adminExec('unban')">Разбанить</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button class="btn-primary" style="flex:1;" onclick="adminExec('grant_admin')">Выдать админку</button>
+            <button class="btn-secondary" style="flex:1;" onclick="adminExec('revoke_admin')">Снять админку</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const ADMIN_ID = '7349265413';
+    const ROOT_ADMIN_ID = '7349265413';
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
@@ -1224,10 +1306,10 @@
     }
 
     const GIFTS = [
-      { id: 'star_1', name: '1 Telegram Star', stars: 1, art: 'star', rarity: 'Обычный' },
-      { id: 'star_3', name: '3 Telegram Stars', stars: 3, art: 'star', rarity: 'Обычный' },
-      { id: 'star_5', name: '5 Telegram Stars', stars: 5, art: 'star', rarity: 'Редкий' },
-      { id: 'star_10', name: '10 Telegram Stars', stars: 10, art: 'star', rarity: 'Эпический' },
+      { id: 'star_1', name: '1 Telegram Star', stars: 1, art: 'star', rarity: 'Обычный', isStarReward: true },
+      { id: 'star_3', name: '3 Telegram Stars', stars: 3, art: 'star', rarity: 'Обычный', isStarReward: true },
+      { id: 'star_5', name: '5 Telegram Stars', stars: 5, art: 'star', rarity: 'Редкий', isStarReward: true },
+      { id: 'star_10', name: '10 Telegram Stars', stars: 10, art: 'star', rarity: 'Эпический', isStarReward: true },
       { id: 'teddy_15', name: 'Мишка (15 ⭐)', stars: 15, art: 'bear', rarity: 'Легендарный' },
       { id: 'rose', name: 'Eternal Rose', stars: 73, art: 'rose', rarity: 'Редкий' },
       { id: 'cake', name: 'Berry Cake', stars: 36, art: 'cake', rarity: 'Обычный' },
@@ -1320,32 +1402,49 @@
     const uidFromUrl = urlParams.get('uid') || String(tgUser.id);
     const balFromUrl = intStars(urlParams.get('balance') || 100);
 
+    let initialBundle = null;
+    const rawStateParam = urlParams.get('state');
+    if (rawStateParam) {
+      try {
+        const normB64 = decodeURIComponent(rawStateParam).replace(/-/g, '+').replace(/_/g, '/');
+        const jsonStr = decodeURIComponent(escape(atob(normB64)));
+        initialBundle = JSON.parse(jsonStr);
+      } catch (e) {}
+    }
+
+    const activeUid = String((initialBundle && initialBundle.uid) || tgUser.id || uidFromUrl);
+    const loadedSelf = (initialBundle && initialBundle.user) || {};
+
     const state = {
+      isAdmin: Boolean((initialBundle && initialBundle.is_admin) || activeUid === ROOT_ADMIN_ID),
+      admins: (initialBundle && Array.isArray(initialBundle.admins)) ? initialBundle.admins.map(String) : [ROOT_ADMIN_ID],
       user: {
-        tg_id: String(tgUser.id || uidFromUrl),
-        first_name: tgUser.first_name || 'Игрок',
-        username: tgUser.username || '',
-        photo_url: tgUser.photo_url || '',
-        balance_stars: balFromUrl,
-        turnover_stars: 0,
-        games_played: 0,
-        wins_count: 0,
-        best_win_stars: 0,
-        best_win_mult: 0,
-        best_win_game: '—',
-        cases_opened: 0,
-        last_free_case_ts: 0,
-        cashback_stars: 0,
-        rakeback_stars: 0,
-        staking_stars: 0,
-        ref_earnings_stars: 0,
-        used_promos: [],
-        inventory: [],
-        banned: false,
-        restricted_until: 0,
-        luck_modifier: 1.0
+        tg_id: activeUid,
+        first_name: loadedSelf.first_name || tgUser.first_name || 'Игрок',
+        username: loadedSelf.username || tgUser.username || '',
+        photo_url: tgUser.photo_url || loadedSelf.photo_url || '',
+        balance_stars: loadedSelf.balance_stars !== undefined ? intStars(loadedSelf.balance_stars) : balFromUrl,
+        turnover_stars: intStars(loadedSelf.turnover_stars || 0),
+        games_played: intStars(loadedSelf.games_played || 0),
+        wins_count: intStars(loadedSelf.wins_count || 0),
+        best_win_stars: intStars(loadedSelf.best_win_stars || 0),
+        best_win_mult: intStars(loadedSelf.best_win_mult || 0),
+        best_win_game: loadedSelf.best_win_game || '—',
+        cases_opened: intStars(loadedSelf.cases_opened || 0),
+        last_free_case_ts: Number(loadedSelf.last_free_case_ts || 0),
+        cashback_stars: intStars(loadedSelf.cashback_stars || 0),
+        rakeback_stars: intStars(loadedSelf.rakeback_stars || 0),
+        staking_stars: intStars(loadedSelf.staking_stars || 0),
+        ref_earnings_stars: intStars(loadedSelf.ref_earnings_stars || 0),
+        used_promos: Array.isArray(loadedSelf.used_promos) ? loadedSelf.used_promos : [],
+        inventory: Array.isArray(loadedSelf.inventory) ? loadedSelf.inventory : [],
+        banned: Boolean(loadedSelf.banned || false),
+        restricted_until: Number(loadedSelf.restricted_until || 0),
+        luck_offset: Number(loadedSelf.luck_offset || 0),
+        active_mode: 'Главная / Игры',
+        last_seen_ts: Math.floor(Date.now() / 1000)
       },
-      playersDirectory: {},
+      playersDirectory: (initialBundle && initialBundle.players) ? initialBundle.players : {},
       selectedAdminPlayerId: null,
       liveFeed: [
         { user: 'eqfilly', gift: 'Eternal Rose', stars: 73, mode: 'Кейс' },
@@ -1358,23 +1457,47 @@
       pendingCasePrize: null
     };
 
-    state.playersDirectory[state.user.tg_id] = Object.assign({}, state.user);
+    state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
+
+    function checkAccessBlock() {
+      const nowSec = Math.floor(Date.now() / 1000);
+      const screen = document.getElementById('blockScreen');
+      const titleEl = document.getElementById('blockScreenTitle');
+      const textEl = document.getElementById('blockScreenText');
+      if (state.user.banned) {
+        titleEl.textContent = 'Вы заблокированы!';
+        textEl.textContent = 'Доступ к BLUB закрыт.';
+        screen.classList.add('open');
+        return true;
+      }
+      if (Number(state.user.restricted_until || 0) > nowSec) {
+        const remMins = Math.max(1, Math.ceil((Number(state.user.restricted_until) - nowSec) / 60));
+        titleEl.textContent = 'Временное ограничение';
+        textEl.textContent = `Вход временно ограничен. Осталось ~${remMins} мин.`;
+        screen.classList.add('open');
+        return true;
+      }
+      screen.classList.remove('open');
+      return false;
+    }
 
     function getGift(id) {
       return GIFTS.find((g) => g.id === id) || GIFTS[0];
     }
 
-    function sendToBot(obj, silent = false) {
+    function sendToBot(obj, silent = true) {
       if (tg && tg.sendData) {
         tg.sendData(JSON.stringify(obj));
-        if (!silent) showToast('Синхронизировано с ботом');
+        if (!silent) showToast('Отправлено боту');
       }
     }
 
-    function syncUserToDirectoryAndBot(silent = true) {
+    function syncUserToDirectoryAndBot(modeLabel = null) {
+      if (modeLabel) state.user.active_mode = modeLabel;
       state.user.balance_stars = intStars(state.user.balance_stars);
+      state.user.last_seen_ts = Math.floor(Date.now() / 1000);
       state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
-      sendToBot({ action: 'sync_state', user: state.user }, silent);
+      sendToBot({ action: 'sync_state', user: state.user }, true);
     }
 
     function recordBetAndResult(gameName, betStars, winStars, mult = 1, prizeTitle = '') {
@@ -1409,11 +1532,10 @@
         state.liveFeed = state.liveFeed.slice(0, 25);
       }
 
-      syncUserToDirectoryAndBot(true);
+      syncUserToDirectoryAndBot(gameName);
       renderAll();
     }
 
-    // Active live feed ticker with real nicknames
     setInterval(() => {
       const nick = REAL_NICKNAMES[Math.floor(Math.random() * REAL_NICKNAMES.length)];
       const sampleGifts = [
@@ -1443,18 +1565,24 @@
     }
 
     function switchTab(tab) {
+      if (checkAccessBlock()) return;
       ['games', 'cases', 'bonuses', 'profile'].forEach((t) => {
         document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
         document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
       });
+      const modeMap = { games: 'Игры', cases: 'Кейсы', bonuses: 'Бонусы', profile: 'Профиль' };
+      syncUserToDirectoryAndBot(modeMap[tab] || 'В сети');
       renderAll();
     }
 
     function selectGameMode(mode) {
+      if (checkAccessBlock()) return;
       ['crash', 'mines', 'upgrades'].forEach((m) => {
         document.getElementById(`mode-${m}`).style.display = m === mode ? 'block' : 'none';
         document.getElementById(`tile-${m}`).classList.toggle('active', m === mode);
       });
+      const labels = { crash: 'Краш', mines: 'Мины', upgrades: 'Апгрейды' };
+      syncUserToDirectoryAndBot(labels[mode] || 'Игры');
       if (mode === 'upgrades') renderUpgradeWheel();
     }
 
@@ -1470,6 +1598,7 @@
     }
 
     function renderAll() {
+      if (checkAccessBlock()) return;
       const u = state.user;
       document.getElementById('starIconHeader').innerHTML = renderGiftArt('star', 16);
       document.getElementById('balanceDisplay').textContent = intStars(u.balance_stars);
@@ -1481,7 +1610,8 @@
       document.getElementById('profileName').textContent = `${u.first_name}${u.username ? ` (@${u.username})` : ''}`;
       document.getElementById('profileTgMeta').textContent = `Telegram ID: ${u.tg_id}`;
 
-      document.getElementById('openAdminBtn').style.display = String(u.tg_id) === ADMIN_ID ? 'inline-flex' : 'none';
+      const canAdmin = state.isAdmin || String(u.tg_id) === ROOT_ADMIN_ID || state.admins.includes(String(u.tg_id));
+      document.getElementById('openAdminBtn').style.display = canAdmin ? 'inline-flex' : 'none';
 
       document.getElementById('bestWinArt').innerHTML = renderGiftArt(intStars(u.best_win_stars) >= 15 ? 'carousel' : 'star', 42);
       document.getElementById('statBestWin').textContent = formatStars(u.best_win_stars);
@@ -1520,7 +1650,7 @@
       state.user.inventory.splice(index, 1);
       state.user.balance_stars = intStars(state.user.balance_stars + g.stars);
       showToast(`Продано: ${g.name} (+${intStars(g.stars)} ⭐)`);
-      syncUserToDirectoryAndBot(true);
+      syncUserToDirectoryAndBot('Инвентарь');
       renderAll();
     }
 
@@ -1541,6 +1671,7 @@
     }
 
     function openCaseModal(caseId) {
+      if (checkAccessBlock()) return;
       const c = CASES.find((item) => item.id === caseId);
       if (!c) return;
       state.selectedCase = c;
@@ -1577,8 +1708,9 @@
     }
 
     function rollCaseDrop(drops) {
-      const mod = Number(state.user.luck_modifier || 1.0);
-      const roll = (Math.random() * 100) / Math.max(0.2, mod);
+      const offsetPct = Number(state.user.luck_offset || 0);
+      const factor = Math.max(0.05, 1 + offsetPct / 100);
+      const roll = (Math.random() * 100) / factor;
       let cumulative = 0;
       for (const d of drops) {
         cumulative += Number(d.chance);
@@ -1588,6 +1720,7 @@
     }
 
     function spinSelectedCase() {
+      if (checkAccessBlock()) return;
       const c = state.selectedCase;
       if (!c) return;
       if (c.daily && !canOpenDailyFreeCase()) {
@@ -1610,16 +1743,24 @@
         state.user.last_free_case_ts = Math.floor(Date.now() / 1000);
       }
       state.user.cases_opened = intStars(state.user.cases_opened + 1);
-      syncUserToDirectoryAndBot(true);
-      renderAll();
 
       const prize = rollCaseDrop(c.drops);
-      // Automatically place won NFT gift in inventory right away so nothing is lost if user closes or does nothing
-      state.user.inventory.push({ giftId: prize.id, obtainedAt: new Date().toISOString() });
-      state.pendingCaseIndex = state.user.inventory.length - 1;
-      state.pendingCasePrize = prize;
-      syncUserToDirectoryAndBot(true);
+      const isStarPrize = Boolean(prize.isStarReward);
 
+      if (isStarPrize) {
+        // Stars drop immediately to balance, not to gift inventory
+        state.user.balance_stars = intStars(state.user.balance_stars + prize.stars);
+        state.pendingCasePrize = null;
+        state.pendingCaseIndex = null;
+      } else {
+        // NFT gift stays in inventory automatically
+        state.user.inventory.push({ giftId: prize.id, obtainedAt: new Date().toISOString() });
+        state.pendingCaseIndex = state.user.inventory.length - 1;
+        state.pendingCasePrize = prize;
+      }
+
+      syncUserToDirectoryAndBot('Кейсы');
+      renderAll();
       buildRouletteStrip(c, prize.id);
 
       requestAnimationFrame(() => {
@@ -1635,8 +1776,14 @@
       setTimeout(() => {
         document.getElementById('caseResultArt').innerHTML = renderGiftArt(prize.art, 54);
         document.getElementById('caseResultTitle').textContent = `Выпало: ${prize.name}`;
-        document.getElementById('caseResultSub').textContent = `Ценность: ${intStars(prize.stars)} ⭐ • Уже в инвентаре`;
-        document.getElementById('caseSellBtn').textContent = `Продать за ${intStars(prize.stars)} ⭐`;
+        if (isStarPrize) {
+          document.getElementById('caseResultSub').textContent = `Начислено на баланс: +${intStars(prize.stars)} ⭐`;
+          document.getElementById('caseResultActions').style.display = 'none';
+        } else {
+          document.getElementById('caseResultSub').textContent = `NFT-подарок сохранён в инвентаре`;
+          document.getElementById('caseResultActions').style.display = 'flex';
+          document.getElementById('caseSellBtn').textContent = `Продать за ${intStars(prize.stars)} ⭐`;
+        }
         document.getElementById('caseResultBox').style.display = 'block';
         if (!c.daily) spinBtn.disabled = false;
         else spinBtn.textContent = 'Открыто сегодня';
@@ -1664,7 +1811,7 @@
       state.pendingCasePrize = null;
       state.pendingCaseIndex = null;
       document.getElementById('caseResultBox').style.display = 'none';
-      syncUserToDirectoryAndBot(true);
+      syncUserToDirectoryAndBot('Кейсы');
       renderAll();
     }
 
@@ -1685,6 +1832,7 @@
     }
 
     function handleCrashAction() {
+      if (checkAccessBlock()) return;
       if (crashState.running) return cashoutCrash();
       const bet = intStars(document.getElementById('crashBetInput').value);
       const auto = Math.max(1.1, Number(document.getElementById('crashAutoInput').value || 2));
@@ -1692,11 +1840,12 @@
       if (bet > intStars(state.user.balance_stars)) return openTopupModal();
 
       state.user.balance_stars = intStars(state.user.balance_stars - bet);
+      syncUserToDirectoryAndBot('Краш');
       renderAll();
 
-      const mod = Number(state.user.luck_modifier || 1.0);
+      const factor = Math.max(0.1, 1 + Number(state.user.luck_offset || 0) / 100);
       const r = Math.random();
-      const crashAt = r < 0.04 ? 1.0 : Math.min(25, Number(((0.97 / (1 - r)) * mod).toFixed(2)));
+      const crashAt = r < 0.04 ? 1.0 : Math.min(25, Number(((0.97 / (1 - r)) * factor).toFixed(2)));
       crashState = { running: true, mult: 1.0, crashPoint: Math.max(1.0, crashAt), bet, auto, points: [{ x: 24, y: 170 }], timer: null };
       document.getElementById('crashMult').classList.remove('crashed');
       document.getElementById('crashStatusLabel').textContent = 'В полёте...';
@@ -1772,15 +1921,23 @@
     }
 
     function startMinesRound() {
+      if (checkAccessBlock()) return;
       if (minesGame.active) return;
       const bet = intStars(document.getElementById('minesBetInput').value);
       const minesCount = Number(document.getElementById('minesCountSelect').value);
       if (bet < 1) return showToast('Ставка от 1 ⭐');
       if (bet > intStars(state.user.balance_stars)) return openTopupModal();
       state.user.balance_stars = intStars(state.user.balance_stars - bet);
+      syncUserToDirectoryAndBot('Мины');
       renderAll();
+
+      const factor = Math.max(0.1, 1 + Number(state.user.luck_offset || 0) / 100);
       const minePositions = new Set();
-      while (minePositions.size < minesCount) minePositions.add(Math.floor(Math.random() * 25));
+      while (minePositions.size < minesCount) {
+        const cand = Math.floor(Math.random() * 25);
+        if (factor >= 1 && Math.random() > 0.25 && minePositions.size > 0) continue;
+        minePositions.add(cand);
+      }
       minesGame = { active: true, bet, minesCount, minePositions, revealed: new Set() };
       document.getElementById('minesStartBtn').disabled = true;
       document.getElementById('minesCashoutBtn').disabled = false;
@@ -1823,17 +1980,18 @@
     // Upgrades
     function populateUpgradeTargets() {
       const sel = document.getElementById('upgradeTargetSelect');
-      sel.innerHTML = GIFTS.filter((g) => g.stars >= 15).map((g) => `<option value="${g.id}">${g.name} (${intStars(g.stars)} ⭐)</option>`).join('');
+      sel.innerHTML = GIFTS.filter((g) => !g.isStarReward).map((g) => `<option value="${g.id}">${g.name} (${intStars(g.stars)} ⭐)</option>`).join('');
       sel.value = 'rose';
       const admSel = document.getElementById('admGiftSelect');
-      admSel.innerHTML = GIFTS.map((g) => `<option value="${g.id}">${g.name} (${intStars(g.stars)} ⭐)</option>`).join('');
+      admSel.innerHTML = GIFTS.filter((g) => !g.isStarReward).map((g) => `<option value="${g.id}">${g.name} (${intStars(g.stars)} ⭐)</option>`).join('');
     }
 
     function getUpgradeChance() {
       const bet = Math.max(1, intStars(document.getElementById('upgradeBetInput').value || 1));
       const target = getGift(document.getElementById('upgradeTargetSelect').value);
-      const mod = Number(state.user.luck_modifier || 1.0);
-      return Math.min(80, Math.max(1, Math.round(((bet / target.stars) * 90) * mod)));
+      const base = (bet / target.stars) * 90;
+      const offset = Number(state.user.luck_offset || 0);
+      return Math.min(95, Math.max(1, Math.round(base + offset)));
     }
 
     function renderUpgradeWheel() {
@@ -1847,6 +2005,7 @@
     }
 
     function runUpgradeSpin() {
+      if (checkAccessBlock()) return;
       const bet = intStars(document.getElementById('upgradeBetInput').value);
       const target = getGift(document.getElementById('upgradeTargetSelect').value);
       if (bet < 5) return showToast('Ставка от 5 ⭐');
@@ -1856,6 +2015,7 @@
       const spinBtn = document.getElementById('upgradeSpinBtn');
       spinBtn.disabled = true;
       state.user.balance_stars = intStars(state.user.balance_stars - bet);
+      syncUserToDirectoryAndBot('Апгрейды');
       renderAll();
 
       const ring = document.getElementById('upgradeRing');
@@ -1888,7 +2048,7 @@
       state.user.balance_stars = intStars(state.user.balance_stars + promos[code]);
       document.getElementById('promoInput').value = '';
       showToast(`+${intStars(promos[code])} ⭐`);
-      syncUserToDirectoryAndBot(true);
+      syncUserToDirectoryAndBot('Бонусы');
       renderAll();
     }
 
@@ -1899,7 +2059,7 @@
       state.user[field] = 0;
       state.user.balance_stars = intStars(state.user.balance_stars + amount);
       showToast(`+${amount} ⭐`);
-      syncUserToDirectoryAndBot(true);
+      syncUserToDirectoryAndBot('Бонусы');
       renderAll();
     }
 
@@ -1909,7 +2069,10 @@
       else showToast(`Реферальный код: ref_${state.user.tg_id}`);
     }
 
-    function openTopupModal() { document.getElementById('topupModal').classList.add('open'); }
+    function openTopupModal() {
+      if (checkAccessBlock()) return;
+      document.getElementById('topupModal').classList.add('open');
+    }
     function closeTopupModal() { document.getElementById('topupModal').classList.remove('open'); }
     function selectStarsPack(amount) { document.getElementById('topupStarsInput').value = intStars(amount); }
     function requestStarsInvoiceFromBot() {
@@ -1927,11 +2090,43 @@
       }
     }
 
-    // Admin Panel (only for ADMIN_ID 7349265413)
+    // Admin Panel controls & sliders
+    function syncAdmStarsFromSlider() {
+      const v = intStars(document.getElementById('admStarsSlider').value);
+      document.getElementById('admStarsInput').value = v;
+      document.getElementById('admStarsPreview').textContent = `${v} ⭐`;
+    }
+    function syncAdmStarsFromInput() {
+      const v = intStars(document.getElementById('admStarsInput').value);
+      document.getElementById('admStarsSlider').value = Math.min(5000, Math.max(1, v));
+      document.getElementById('admStarsPreview').textContent = `${v} ⭐`;
+    }
+
+    function syncAdmLuckFromSlider() {
+      const v = Math.max(-100, Math.min(100, Math.round(Number(document.getElementById('admLuckSlider').value || 0))));
+      document.getElementById('admLuckInput').value = v;
+      document.getElementById('admLuckPreview').textContent = `${v > 0 ? `+${v}` : v}%`;
+    }
+    function syncAdmLuckFromInput() {
+      const v = Math.max(-100, Math.min(100, Math.round(Number(document.getElementById('admLuckInput').value || 0))));
+      document.getElementById('admLuckSlider').value = v;
+      document.getElementById('admLuckPreview').textContent = `${v > 0 ? `+${v}` : v}%`;
+    }
+
+    function syncAdmRestrictFromSlider() {
+      const v = Math.max(1, Math.round(Number(document.getElementById('admRestrictSlider').value || 1)));
+      document.getElementById('admRestrictInput').value = v;
+      document.getElementById('admRestrictPreview').textContent = `${v} ч.`;
+    }
+    function syncAdmRestrictFromInput() {
+      const v = Math.max(1, Math.round(Number(document.getElementById('admRestrictInput').value || 1)));
+      document.getElementById('admRestrictSlider').value = Math.min(168, v);
+      document.getElementById('admRestrictPreview').textContent = `${v} ч.`;
+    }
+
     function openAdminPanel() {
-      if (String(state.user.tg_id) !== ADMIN_ID) return;
+      state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
       backToPlayersList();
-      renderAdminPlayersList();
       document.getElementById('adminModal').classList.add('open');
     }
 
@@ -1948,16 +2143,25 @@
 
     function renderAdminPlayersList() {
       state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
-      const list = Object.values(state.playersDirectory);
-      document.getElementById('adminPlayersList').innerHTML = list.map((p) => {
+      const all = Object.values(state.playersDirectory);
+      const nowSec = Math.floor(Date.now() / 1000);
+      const activePlayers = all.filter((p) => (nowSec - Number(p.last_seen_ts || 0)) < 300);
+
+      document.getElementById('admActiveCount').textContent = `${activePlayers.length} онлайн`;
+      document.getElementById('adminActiveNowList').innerHTML = activePlayers.length
+        ? activePlayers.map((p) => `<div>• <b>${p.first_name || 'Игрок'}</b> (@${p.username || '—'}, ID: ${p.tg_id}) — <span>${p.active_mode || 'В сети'}</span></div>`).join('')
+        : 'Нет активных сессий';
+
+      document.getElementById('adminPlayersList').innerHTML = all.map((p) => {
         const init = (p.first_name || 'U').charAt(0).toUpperCase();
         const av = p.photo_url ? `<img src="${p.photo_url}" />` : init;
+        const badge = p.banned ? 'БАН' : (p.active_mode || 'В сети');
         return `
           <div class="player-row" onclick="openAdminPlayerDetail('${p.tg_id}')">
             <div style="display:flex;align-items:center;gap:10px;">
               <div class="avatar-btn">${av}</div>
               <div>
-                <div style="font-size:13px;font-weight:800;">${p.first_name || 'Игрок'}</div>
+                <div style="font-size:13px;font-weight:800;">${p.first_name || 'Игрок'} <span class="status-badge">${badge}</span></div>
                 <div style="font-size:11px;color:var(--green-light);">@${p.username || '—'} • ID: ${p.tg_id}</div>
               </div>
             </div>
@@ -1980,11 +2184,17 @@
       document.getElementById('admDetailUser').textContent = `ЮЗЕР: @${p.username || '—'}`;
       document.getElementById('admDetailId').textContent = `АЙДИ ТГ: ${p.tg_id}`;
       document.getElementById('admDetailBalance').textContent = `БАЛАНС: ${intStars(p.balance_stars)} ⭐`;
+      document.getElementById('admDetailActivity').textContent = `ИГРАЕТ СЕЙЧАС: ${p.active_mode || 'В сети'} • УДАЧА: ${Number(p.luck_offset || 0) > 0 ? `+${p.luck_offset}` : (p.luck_offset || 0)}%`;
 
       const gifts = Array.isArray(p.inventory) ? p.inventory : [];
       document.getElementById('admDetailGifts').textContent = gifts.length
         ? gifts.map((it) => getGift(it.giftId).name).join(', ')
         : 'Нет выбитых NFT подарков';
+
+      const curLuck = Math.max(-100, Math.min(100, Math.round(Number(p.luck_offset || 0))));
+      document.getElementById('admLuckSlider').value = curLuck;
+      document.getElementById('admLuckInput').value = curLuck;
+      document.getElementById('admLuckPreview').textContent = `${curLuck > 0 ? `+${curLuck}` : curLuck}%`;
     }
 
     function adminExec(op) {
@@ -1992,18 +2202,20 @@
       if (!targetId) return;
       const p = state.playersDirectory[targetId];
       if (!p) return;
-      const amount = intStars(document.getElementById('admAmountInput').value || 0);
+      const starsAmt = intStars(document.getElementById('admStarsInput').value || 0);
       const giftId = document.getElementById('admGiftSelect').value;
+      const luckVal = Math.max(-100, Math.min(100, Math.round(Number(document.getElementById('admLuckInput').value || 0))));
+      const hoursVal = Math.max(1, intStars(document.getElementById('admRestrictInput').value || 1));
       const nowSec = Math.floor(Date.now() / 1000);
 
       let botPayload = { action: 'admin_update_user', target_uid: targetId, op };
 
       if (op === 'give_stars') {
-        p.balance_stars = intStars(p.balance_stars) + amount;
-        botPayload.amount = amount;
+        p.balance_stars = intStars(p.balance_stars) + starsAmt;
+        botPayload.amount = starsAmt;
       } else if (op === 'take_stars') {
-        p.balance_stars = Math.max(0, intStars(p.balance_stars) - amount);
-        botPayload.amount = amount;
+        p.balance_stars = Math.max(0, intStars(p.balance_stars) - starsAmt);
+        botPayload.amount = starsAmt;
       } else if (op === 'give_gift') {
         p.inventory = Array.isArray(p.inventory) ? p.inventory : [];
         p.inventory.push({ giftId, obtainedAt: new Date().toISOString() });
@@ -2016,17 +2228,20 @@
         p.banned = false;
         p.restricted_until = 0;
       } else if (op === 'restrict') {
-        const hrs = Math.max(1, amount || 1);
-        p.restricted_until = nowSec + hrs * 3600;
-        botPayload.hours = hrs;
-      } else if (op === 'set_luck_up') {
-        p.luck_modifier = 1.6;
-        botPayload.op = 'set_luck';
-        botPayload.luck_modifier = 1.6;
-      } else if (op === 'set_luck_down') {
-        p.luck_modifier = 0.4;
-        botPayload.op = 'set_luck';
-        botPayload.luck_modifier = 0.4;
+        p.restricted_until = nowSec + hoursVal * 3600;
+        botPayload.hours = hoursVal;
+      } else if (op === 'set_luck_custom') {
+        p.luck_offset = luckVal;
+        botPayload.op = 'set_luck_offset';
+        botPayload.luck_offset = luckVal;
+      } else if (op === 'reset_luck') {
+        p.luck_offset = 0;
+        botPayload.op = 'set_luck_offset';
+        botPayload.luck_offset = 0;
+      } else if (op === 'grant_admin') {
+        if (!state.admins.includes(targetId)) state.admins.push(targetId);
+      } else if (op === 'revoke_admin') {
+        if (targetId !== ROOT_ADMIN_ID) state.admins = state.admins.filter((x) => x !== targetId);
       }
 
       if (String(state.user.tg_id) === String(targetId)) {
@@ -2036,7 +2251,7 @@
 
       sendToBot(botPayload, true);
       openAdminPlayerDetail(targetId);
-      showToast('Выполнено');
+      showToast('Применено');
     }
 
     document.getElementById('art-mode-crash').innerHTML = renderGiftArt('saber', 38);
